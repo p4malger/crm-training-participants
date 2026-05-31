@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id            String   @id @default(cuid())
+  name          String
+  description   String   @default("")
+  startDate     String   @default("")
+  endDate       String   @default("")
+  location      String   @default("")
+  trainer       String   @default("")
+  status        String   @default("قادمة")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  participants  Participant[]
+  transactions  Transaction[]
+}
+
+model Participant {
+  id              String   @id @default(cuid())
+  projectId       String
+  registrationNo  Int
+  fullName        String
+  phone           String   @default("")
+  email           String   @default("")
+  jobTitle        String   @default("")
+  organization    String   @default("")
+  city            String   @default("")
+  
+  paymentStatus   String   @default("في الانتظار")
+  totalAmount     Float    @default(0)
+  paidAmount      Float    @default(0)
+  remainingAmount Float    @default(0)
+  lastPaymentDate String   @default("")
+  paymentMethod   String   @default("")
+  receiptNo       String   @default("")
+  
+  roomType        String   @default("لا يحتاج غرفة")
+  roomNumber      String   @default("")
+  roommate1       String   @default("")
+  roommate2       String   @default("")
+  accommodationNotes String @default("")
+  checkInDate     String   @default("")
+  checkOutDate    String   @default("")
+  
+  registrationStatus String @default("معلق")
+  attendanceStatus   String @default("")
+  certificateStatus  String @default("لم تصدر")
+  notes              String @default("")
+  registrationDate   String @default("")
+  registeredBy       String @default("")
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  @@unique([projectId, registrationNo])
+}
+
+model Transaction {
+  id            String   @id @default(cuid())
+  projectId     String
+  type          String
+  category      String   @default("")
+  description   String
+  amount        Float
+  date          String
+  receiptNo     String   @default("")
+  paymentMethod String   @default("")
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
